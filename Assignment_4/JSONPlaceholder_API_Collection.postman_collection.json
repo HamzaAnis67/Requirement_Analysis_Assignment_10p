@@ -1,0 +1,448 @@
+{
+  "info": {
+    "_postman_id": "a4f7c1e0-8b2d-4c9a-9e3f-10pqa0000004",
+    "name": "JSONPlaceholder API Testing - Assignment 4",
+    "description": "Comprehensive automated REST API test collection for JSONPlaceholder (https://jsonplaceholder.typicode.com/) covering CRUD operations (GET, POST, PUT, PATCH, DELETE), query filtering, negative testing, status code checks, response time SLAs, JSON structure validation, and field/value assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - GET Endpoints",
+      "description": "Retrieve all posts, a single post by ID, and filter posts by userId.",
+      "item": [
+        {
+          "name": "GET All Posts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type header is application/json', function () {",
+                  "    pm.response.to.have.header('Content-Type');",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Response body is a non-empty array of 100 posts', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    pm.expect(jsonData.length).to.eql(100);",
+                  "});",
+                  "",
+                  "pm.test('Each post contains valid id, userId, title, and body fields', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.forEach(function (post) {",
+                  "        pm.expect(post).to.have.all.keys('userId', 'id', 'title', 'body');",
+                  "        pm.expect(post.id).to.be.a('number');",
+                  "        pm.expect(post.userId).to.be.a('number');",
+                  "        pm.expect(post.title).to.be.a('string').and.not.be.empty;",
+                  "        pm.expect(post.body).to.be.a('string').and.not.be.empty;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts"]
+            },
+            "description": "Retrieves all 100 posts from JSONPlaceholder and validates response structure and field types."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Single Post (ID = 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "const expectedId = Number(pm.environment.get('postId')) || 1;",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type header is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Response structure has required keys (userId, id, title, body)', function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post).to.be.an('object');",
+                  "    pm.expect(post).to.have.all.keys('userId', 'id', 'title', 'body');",
+                  "});",
+                  "",
+                  "pm.test('Response field types and values match post ID ' + expectedId, function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post.id).to.be.a('number').and.eql(expectedId);",
+                  "    pm.expect(post.userId).to.be.a('number').and.eql(1);",
+                  "    pm.expect(post.title).to.be.a('string').and.to.include('sunt aut facere');",
+                  "    pm.expect(post.body).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "{{postId}}"]
+            },
+            "description": "Retrieves a single post (https://jsonplaceholder.typicode.com/posts/1) and verifies exact field values and types."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Posts by User ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "const targetUserId = Number(pm.environment.get('userId')) || 1;",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('All returned posts belong to userId ' + targetUserId, function () {",
+                  "    const posts = pm.response.json();",
+                  "    pm.expect(posts).to.be.an('array').that.is.not.empty;",
+                  "    posts.forEach(function (post) {",
+                  "        pm.expect(post.userId).to.eql(targetUserId);",
+                  "        pm.expect(post).to.have.all.keys('userId', 'id', 'title', 'body');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts?userId={{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts"],
+              "query": [
+                { "key": "userId", "value": "{{userId}}" }
+              ]
+            },
+            "description": "Filters posts using query parameter userId and confirms every item belongs to that user."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - POST Endpoints",
+      "description": "Create a new post resource.",
+      "item": [
+        {
+          "name": "POST Create New Post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "const reqBody = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type header is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Response structure includes generated id and echoed payload', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res).to.be.an('object');",
+                  "    pm.expect(res).to.have.all.keys('id', 'title', 'body', 'userId');",
+                  "    pm.expect(res.id).to.be.a('number').and.to.be.above(100);",
+                  "    pm.expect(res.title).to.eql(reqBody.title);",
+                  "    pm.expect(res.body).to.eql(reqBody.body);",
+                  "    pm.expect(res.userId).to.eql(reqBody.userId);",
+                  "    pm.environment.set('createdPostId', res.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json; charset=UTF-8" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA Internship API Testing Post\",\n  \"body\": \"Validating POST endpoint creation on JSONPlaceholder using Postman.\",\n  \"userId\": 1\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts"]
+            },
+            "description": "Creates a new post and verifies 201 Created response, echoed field values, and generated numeric ID (saved to environment variable createdPostId)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - PUT & PATCH Endpoints",
+      "description": "Full (PUT) and partial (PATCH) updates on an existing post.",
+      "item": [
+        {
+          "name": "PUT Update Existing Post (ID = 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "const reqBody = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type header is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Response contains all updated post fields', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res).to.be.an('object');",
+                  "    pm.expect(res).to.have.all.keys('id', 'title', 'body', 'userId');",
+                  "    pm.expect(res.id).to.eql(reqBody.id);",
+                  "    pm.expect(res.title).to.eql(reqBody.title);",
+                  "    pm.expect(res.body).to.eql(reqBody.body);",
+                  "    pm.expect(res.userId).to.eql(reqBody.userId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json; charset=UTF-8" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"title\": \"Updated QA Internship Post Title\",\n  \"body\": \"This post body has been fully replaced using HTTP PUT.\",\n  \"userId\": 1\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "{{postId}}"]
+            },
+            "description": "Replaces post ID 1 with updated payload fields and validates 200 OK and echoed values."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH Partially Update Post (ID = 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "const reqBody = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('Title is updated while other fields remain intact', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res).to.have.all.keys('id', 'title', 'body', 'userId');",
+                  "    pm.expect(res.id).to.eql(1);",
+                  "    pm.expect(res.title).to.eql(reqBody.title);",
+                  "    pm.expect(res.body).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json; charset=UTF-8" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Patched Post Title Only\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "{{postId}}"]
+            },
+            "description": "Partially updates only the title of post ID 1 and ensures existing fields remain intact."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - DELETE Endpoints",
+      "description": "Delete an existing post resource.",
+      "item": [
+        {
+          "name": "DELETE Post (ID = 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('Response body is an empty JSON object', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res).to.be.an('object').and.to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "{{postId}}"]
+            },
+            "description": "Deletes post ID 1 and verifies 200 OK with empty JSON object response."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Negative Tests",
+      "description": "Negative validation confirming proper error handling on invalid resources.",
+      "item": [
+        {
+          "name": "GET Non-Existent Post (ID = 99999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const maxTime = Number(pm.environment.get('maxResponseTimeMs')) || 2000;",
+                  "",
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below ' + maxTime + 'ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(maxTime);",
+                  "});",
+                  "",
+                  "pm.test('Response body is an empty JSON object', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res).to.be.an('object').and.to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "99999"]
+            },
+            "description": "Negative test verifying that requesting a non-existent post returns 404 Not Found with an empty object."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

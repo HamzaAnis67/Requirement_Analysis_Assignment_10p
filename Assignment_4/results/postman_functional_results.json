@@ -1,0 +1,218 @@
+[
+  {
+    "name": "GET All Posts",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts",
+    "status_code": 200,
+    "expected_status": 200,
+    "response_time_ms": 665.0,
+    "assertions_passed": 5,
+    "assertions_total": 5,
+    "assertions": [
+      {
+        "name": "Status code is 200 OK",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "Content-Type includes application/json",
+        "passed": true
+      },
+      {
+        "name": "Returns array of 100 posts",
+        "passed": true
+      },
+      {
+        "name": "All posts have valid userId, id, title, body",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "name": "GET Single Post (ID = 1)",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "status_code": 200,
+    "expected_status": 200,
+    "response_time_ms": 32.1,
+    "assertions_passed": 5,
+    "assertions_total": 5,
+    "assertions": [
+      {
+        "name": "Status code is 200 OK",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "Content-Type includes application/json",
+        "passed": true
+      },
+      {
+        "name": "Has keys (userId, id, title, body)",
+        "passed": true
+      },
+      {
+        "name": "id=1, userId=1, title includes 'sunt aut facere'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "name": "GET Posts by User ID",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts?userId=1",
+    "status_code": 200,
+    "expected_status": 200,
+    "response_time_ms": 31.8,
+    "assertions_passed": 3,
+    "assertions_total": 3,
+    "assertions": [
+      {
+        "name": "Status code is 200 OK",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "All returned posts belong to userId 1",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "name": "POST Create New Post",
+    "method": "POST",
+    "url": "https://jsonplaceholder.typicode.com/posts",
+    "status_code": 201,
+    "expected_status": 201,
+    "response_time_ms": 238.0,
+    "assertions_passed": 4,
+    "assertions_total": 4,
+    "assertions": [
+      {
+        "name": "Status code is 201 Created",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "Content-Type includes application/json",
+        "passed": true
+      },
+      {
+        "name": "Generated id > 100 and echoed payload matches",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "name": "PUT Update Existing Post (ID = 1)",
+    "method": "PUT",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "status_code": 200,
+    "expected_status": 200,
+    "response_time_ms": 704.3,
+    "assertions_passed": 4,
+    "assertions_total": 4,
+    "assertions": [
+      {
+        "name": "Status code is 200 OK",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "Content-Type includes application/json",
+        "passed": true
+      },
+      {
+        "name": "All updated fields match request payload",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "name": "PATCH Partially Update Post (ID = 1)",
+    "method": "PATCH",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "status_code": 200,
+    "expected_status": 200,
+    "response_time_ms": 661.3,
+    "assertions_passed": 3,
+    "assertions_total": 3,
+    "assertions": [
+      {
+        "name": "Status code is 200 OK",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "Title updated and existing fields preserved",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "name": "DELETE Post (ID = 1)",
+    "method": "DELETE",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "status_code": 200,
+    "expected_status": 200,
+    "response_time_ms": 665.1,
+    "assertions_passed": 3,
+    "assertions_total": 3,
+    "assertions": [
+      {
+        "name": "Status code is 200 OK",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "Response body is empty JSON object {}",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "name": "GET Non-Existent Post (ID = 99999)",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts/99999",
+    "status_code": 404,
+    "expected_status": 404,
+    "response_time_ms": 35.5,
+    "assertions_passed": 3,
+    "assertions_total": 3,
+    "assertions": [
+      {
+        "name": "Status code is 404 Not Found",
+        "passed": true
+      },
+      {
+        "name": "Response time < 2000ms",
+        "passed": true
+      },
+      {
+        "name": "Response body is empty JSON object {}",
+        "passed": true
+      }
+    ]
+  }
+]

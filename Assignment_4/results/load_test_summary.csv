@@ -1,0 +1,7 @@
+Label,Samples,Average (ms),Min (ms),Max (ms),90th Pct (ms),Std Dev (ms),Error %,Throughput (req/sec),Avg Bytes
+GET All Posts (/posts),50,193.8,29.0,1020.6,805.2,325.6,0.0,5.4,27520.0
+GET Single Post (/posts/1),50,32.6,28.0,45.9,37.2,3.8,0.0,5.4,292.0
+POST Create Post (/posts),50,240.5,230.9,281.1,249.4,9.6,0.0,5.4,117.0
+PUT Update Post (/posts/1),50,283.5,232.7,667.5,310.7,123.5,0.0,5.4,101.0
+DELETE Post (/posts/1),50,256.6,229.7,656.1,260.0,80.7,0.0,5.4,2.0
+TOTAL,250,201.4,28.0,1020.6,262.8,182.1,0.0,27.01,5606.4

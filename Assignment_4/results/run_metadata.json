@@ -1,0 +1,10 @@
+{
+  "total_duration_sec": 9.26,
+  "threads": 10,
+  "ramp_up_sec": 5.0,
+  "loops": 5,
+  "total_requests": 250,
+  "functional_requests": 8,
+  "functional_assertions_passed": 30,
+  "functional_assertions_total": 30
+}
